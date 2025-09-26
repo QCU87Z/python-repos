@@ -4,16 +4,19 @@ import hashlib
 import sys
 import xml.etree.ElementTree as ET
 import zstandard as zstd
+from memory_profiler import profile
 
+@profile
 def decompress_gz(file: str) -> bytes:
     with gzip.open(file, 'rb') as f:
         file_content = f.read()
     return file_content
 
+@profile
 def decompress_zstd(file: str) -> bytes:
     dctx = zstd.ZstdDecompressor()
     with open(file, 'rb') as f:
-        file_content = dctx.decompress(f.read(), max_output_size=100*1024*1024)
+        file_content = dctx.decompress(f.read(), max_output_size=268435456)  # 256MB limit
     return file_content
 
 def check_package_checksum(file: str, expected_checksum: str) -> bool:
@@ -27,6 +30,7 @@ def check_package_checksum(file: str, expected_checksum: str) -> bool:
         print(f"File not found {file}: {e}")
         return False
 
+@profile
 def process_metadata(base_path: str):
     with open(os.path.join(base_path, "repodata", "repomd.xml"), 'r', encoding='utf-8') as file:
         tree = ET.parse(file)
@@ -62,6 +66,7 @@ def process_metadata(base_path: str):
 def main():
     process_metadata("./test-data/9/")
     process_metadata("./test-data/0/")
+    process_metadata("./test-data/f/")
 
 if __name__ == "__main__":
     main()
