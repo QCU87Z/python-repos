@@ -5,19 +5,18 @@ import sys
 import xml.etree.ElementTree as ET
 import zstandard as zstd
 
-
-def decompress_gz(file):
+def decompress_gz(file: str) -> bytes:
     with gzip.open(file, 'rb') as f:
         file_content = f.read()
     return file_content
 
-def decompress_zstd(file):
+def decompress_zstd(file: str) -> bytes:
     dctx = zstd.ZstdDecompressor()
     with open(file, 'rb') as f:
         file_content = dctx.decompress(f.read(), max_output_size=100*1024*1024)
     return file_content
 
-def check_package_checksum(file, expected_checksum):
+def check_package_checksum(file: str, expected_checksum: str) -> bool:
     try:
         sha256 = hashlib.sha256()
         with open(file, 'rb') as f:
@@ -28,7 +27,7 @@ def check_package_checksum(file, expected_checksum):
         print(f"File not found {file}: {e}")
         return False
 
-def process_metadata(base_path):
+def process_metadata(base_path: str):
     with open(os.path.join(base_path, "repodata", "repomd.xml"), 'r', encoding='utf-8') as file:
         tree = ET.parse(file)
     root = tree.getroot()
